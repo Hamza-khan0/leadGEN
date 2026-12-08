@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LeadGEN Architecture</title>
+<style>
+:root{color-scheme:dark;--bg:#09111d;--panel:#132334;--ink:#edf4fa;--muted:#a8bbcc;--cyan:#55d6c2;--blue:#85b8ff;--gold:#ffd080;--pink:#f4a1c2}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#1d3548,var(--bg) 68%);color:var(--ink);font:16px/1.55 system-ui,Segoe UI,sans-serif}main{max-width:1150px;margin:auto;padding:40px 22px}header{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:28px}h1{font-size:clamp(2rem,5vw,3.5rem);letter-spacing:-.04em;margin:0}header p,.node p,.foot{color:var(--muted)}.download{border:1px solid #61819a;border-radius:10px;padding:10px 14px;background:#183047;color:white;text-decoration:none}.map{padding:24px;border:1px solid #293f53;border-radius:20px;background:#0b1622;overflow:auto}.grid{display:grid;grid-template-columns:repeat(3,minmax(190px,1fr));gap:14px;min-width:700px}.node{border:1px solid #354d63;border-radius:13px;padding:16px;background:linear-gradient(145deg,#182a3c,#101b28);min-height:100px}.node h2{font-size:1rem;margin:0 0 5px}.node p{font-size:.88rem;margin:0}.cyan{border-color:#398579}.cyan h2{color:var(--cyan)}.blue{border-color:#486595}.blue h2{color:var(--blue)}.gold{border-color:#9b7445}.gold h2{color:var(--gold)}.pink{border-color:#86516a}.pink h2{color:var(--pink)}.arrow{height:45px;display:flex;align-items:center;justify-content:center;color:#9ab2c5;gap:10px;font-size:.88rem}.arrow:before,.arrow:after{content:"";height:1px;background:#48647b;flex:1}.tag{font-size:.72rem;text-transform:uppercase;letter-spacing:.12em;color:#8da8bc;margin:8px 0 12px}.wide{margin-top:18px}.foot{font-size:.88rem;margin:22px 0 0}.legend{display:flex;gap:18px;flex-wrap:wrap;color:var(--muted);font-size:.8rem;margin-top:18px}@media(max-width:650px){header{align-items:flex-start;flex-direction:column}.map{padding:14px}}@media print{.download{display:none}body{background:#09111d}}
+</style></head><body><main><header><div><h1>LeadGEN architecture</h1><p>Message-driven lead discovery, processing, and delivery</p></div><a class="download" href="architecture.html" download>Download HTML</a></header>
+<section class="map" aria-label="LeadGEN architecture diagram">
+<div class="tag">Request intake and planning</div><div class="grid">
+<article class="node pink"><h2>WhatsApp · Linked Device</h2><p>User sends a request ending in a period. Replies return to the same self-chat.</p></article>
+<article class="node cyan"><h2>WhatsApp bridge and inbox</h2><p>QR-linked session, self-chat identification, authorized routing, durable handoff.</p></article>
+<article class="node"><h2>JSON fit module</h2><p>Converts free text into validated, structured lead-search requirements.</p></article></div>
+<div class="arrow">Request · persistent queues · validated JSON</div><div class="grid">
+<article class="node blue"><h2>Planner agent · GPT-6</h2><p>Fills gaps, selects lead sources and crawl cadence, defines run limits and dates.</p></article>
+<article class="node cyan"><h2>LangGraph orchestration</h2><p>Routes campaign state, retries, failures, and handoffs across modules.</p></article>
+<article class="node"><h2>APScheduler</h2><p>Schedules scraper jobs from the plan and tracks run timing.</p></article></div>
+<div class="arrow">Plan · scraper configuration · scheduled run</div><div class="grid">
+<article class="node blue"><h2>Coding agent · GPT-6.1 Terra</h2><p>Adapts an isolated copy of the supplied Playwright or Selenium template.</p></article>
+<article class="node cyan"><h2>Scraping tool</h2><p>Runs the configured scraper with bounded retries and source-specific parsing.</p></article>
+<article class="node gold"><h2>SQLite database</h2><p>Stores campaigns, leads, scraper runs, agent results, and delivery state.</p></article></div>
+<div class="arrow">Extracted leads · durable writes · deduplication every 50 entries</div><div class="grid">
+<article class="node cyan"><h2>Forwarding module</h2><p>Queues each new or updated lead for summary and draft generation.</p></article>
+<article class="node blue"><h2>Summary agent · economical model</h2><p>Creates a concise, factual summary for every lead.</p></article>
+<article class="node blue"><h2>Drafting agent · economical model</h2><p>Prepares a short response message for review or delivery.</p></article></div>
+<div class="arrow">Summary + draft · or raw lead mode</div><div class="grid">
+<article class="node cyan"><h2>Packaging module</h2><p>Combines the lead, summary, and optional draft into one message.</p></article>
+<article class="node cyan"><h2>Output endpoint and outbox</h2><p>Authorized, idempotent delivery with receipts, retries, and recovery.</p></article>
+<article class="node pink"><h2>WhatsApp bridge → self-chat</h2><p>Delivers the packaged result through the linked WhatsApp session.</p></article></div>
+<div class="grid wide"><article class="node"><h2>Frontend dashboard</h2><p>Browse/search leads, inspect campaign state, toggle agents, choose raw output.</p></article><article class="node"><h2>Backend API and workers</h2><p>Connect dashboard, queues, agents, scheduler, storage, and WhatsApp.</p></article><article class="node gold"><h2>Deduplication and provenance</h2><p>Merges matching records while retaining source and campaign history.</p></article></div>
+<p class="foot">Handoffs use persistent records and idempotency controls where supported. WhatsApp and the dashboard access the same backend and lead database.</p><div class="legend"><span style="color:var(--pink)">WhatsApp</span><span style="color:var(--blue)">AI agents</span><span style="color:var(--cyan)">Routing and services</span><span style="color:var(--gold)">Data</span></div>
+</section></main></body></html>
